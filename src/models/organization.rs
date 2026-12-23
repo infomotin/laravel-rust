@@ -1,4 +1,4 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsToMany};
+use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsToMany};
 use laravel::time::Timestamp;
 
 use crate::models::{User, Warehouse, Category, Supplier, Product, StockMovement, PurchaseOrder};
@@ -40,19 +40,17 @@ pub struct Organization {
 pub struct OrganizationFactory;
 
 impl OrganizationFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<Organization> {
-        let name = fake.company();
-        let slug = name.to_lowercase().replace(" ", "-");
+    fn definition() -> impl IntoCreate<Organization> {
         create!(Organization {
-            name,
-            slug: fake.unique().slug(&slug),
-            description: Some(fake.paragraph(1..3)),
-            email: Some(fake.company_email()),
-            phone: Some(fake.phone_number()),
-            address: Some(fake.street_address()),
-            city: Some(fake.city()),
-            state: Some(fake.state_abbr()),
-            postal_code: Some(fake.postcode()),
+            name: "Organization".to_string(),
+            slug: "organization".to_string(),
+            description: Some("Test organization".to_string()),
+            email: Some("admin@test.org".to_string()),
+            phone: Some("+1-555-0100".to_string()),
+            address: Some("123 Test Street".to_string()),
+            city: Some("Test City".to_string()),
+            state: Some("TS".to_string()),
+            postal_code: Some("12345".to_string()),
             country: "US".to_string(),
             is_active: true,
         })

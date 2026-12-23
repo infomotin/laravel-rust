@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, BelongsTo, BelongsTo, HasMany};
+use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::{Organization, Warehouse, Product};
+use crate::models::{Organization, Product, Warehouse};
 
 #[model]
 pub struct WarehouseStock {
@@ -27,14 +27,14 @@ pub struct WarehouseStock {
 pub struct WarehouseStockFactory;
 
 impl WarehouseStockFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<WarehouseStock> {
+    fn definition() -> impl IntoCreate<WarehouseStock> {
         create!(WarehouseStock {
             organization_id: 1,
             warehouse_id: 1,
             product_id: 1,
-            quantity: fake.number(0..1000),
-            reserved_quantity: fake.number(0..100),
-            available_quantity: fake.number(0..900),
+            quantity: 100,
+            reserved_quantity: 10,
+            available_quantity: 90,
         })
     }
 }

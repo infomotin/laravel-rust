@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo, BelongsTo, HasMany};
+use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::{Organization, Category, Product};
+use crate::models::Organization;
 
 #[model]
 pub struct Category {
@@ -19,7 +19,7 @@ pub struct Category {
 
     #[belongs_to]
     pub organization: BelongsTo<Organization>,
-    #[belongs_to(Category)]
+    #[belongs_to]
     pub parent: BelongsTo<Category>,
     #[has_many]
     pub children: HasMany<Category>,
@@ -31,17 +31,15 @@ pub struct Category {
 pub struct CategoryFactory;
 
 impl CategoryFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<Category> {
-        let name = fake.word();
-        let slug = name.to_lowercase();
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<Category> {
         create!(Category {
             organization_id: 1,
             parent_id: None::<u64>,
-            name,
-            slug: fake.unique().slug(&slug),
-            description: Some(fake.sentence(5..10)),
+            name: "Test Category".to_string(),
+            slug: "test-category".to_string(),
+            description: Some("Test category description".to_string()),
             image: None,
-            sort_order: fake.number(0..100),
+            sort_order: 0,
             is_active: true,
         })
     }

@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo, HasMany};
+use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::{Organization, WarehouseStock, PurchaseOrder};
+use crate::models::Organization;
 
 #[model]
 pub struct Warehouse {
@@ -28,29 +28,27 @@ pub struct Warehouse {
     #[has_many]
     pub stock: HasMany<WarehouseStock>,
     #[has_many]
-    pub purchase_orders: HasMany<PurchaseOrder>,
+    pub purchase_orders: HasMany<crate::models::PurchaseOrder>,
 }
 
 #[factory(Warehouse)]
 pub struct WarehouseFactory;
 
 impl WarehouseFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<Warehouse> {
-        let name = fake.company();
-        let code = name.to_uppercase().chars().filter(|c| c.is_alphanumeric()).take(4).collect::<String>();
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<Warehouse> {
         create!(Warehouse {
-            organization_id: 1, // Will be overridden in tests
-            name,
-            code: fake.unique().bothify(&format!("{}??", code)),
-            description: Some(fake.paragraph(1..2)),
-            address: Some(fake.street_address()),
-            city: Some(fake.city()),
-            state: Some(fake.state_abbr()),
-            postal_code: Some(fake.postcode()),
+            organization_id: 1,
+            name: "Warehouse".to_string(),
+            code: "WH001".to_string(),
+            description: None,
+            address: None,
+            city: None,
+            state: None,
+            postal_code: None,
             country: "US".to_string(),
-            contact_name: Some(fake.name()),
-            contact_email: Some(fake.company_email()),
-            contact_phone: Some(fake.phone_number()),
+            contact_name: None,
+            contact_email: None,
+            contact_phone: None,
             is_default: false,
             is_active: true,
         })

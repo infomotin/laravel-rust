@@ -3,7 +3,7 @@ use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model, BelongsToMany};
 use laravel::time::Timestamp;
 
-use crate::models::Organization;
+use crate::models::organization;
 
 #[model]
 #[derive(Authenticatable)]
@@ -19,8 +19,12 @@ pub struct User {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
-    #[belongs_to_many(Organization)]
-    pub organizations: BelongsToMany<Organization>,
+    #[belongs_to_many(
+        table = "organization_users",
+        foreign_join_key = "user_id",
+        related_join_key = "organization_id",
+    )]
+    pub organizations: BelongsToMany<organization::Organization>,
 }
 
 #[factory(User)]

@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo, HasMany};
+use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::{Organization, Product, PurchaseOrder};
+use crate::models::Organization;
 
 #[model]
 pub struct Supplier {
@@ -27,29 +27,27 @@ pub struct Supplier {
     #[has_many]
     pub products: HasMany<Product>,
     #[has_many]
-    pub purchase_orders: HasMany<PurchaseOrder>,
+    pub purchase_orders: HasMany<crate::models::PurchaseOrder>,
 }
 
 #[factory(Supplier)]
 pub struct SupplierFactory;
 
 impl SupplierFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<Supplier> {
-        let name = fake.company();
-        let code = name.to_uppercase().chars().filter(|c| c.is_alphanumeric()).take(4).collect::<String>();
+    fn definition() -> impl IntoCreate<Supplier> {
         create!(Supplier {
             organization_id: 1,
-            name,
-            code: fake.unique().bothify(&format!("{}??", code)),
-            contact_name: Some(fake.name()),
-            email: Some(fake.company_email()),
-            phone: Some(fake.phone_number()),
-            address: Some(fake.street_address()),
-            city: Some(fake.city()),
-            state: Some(fake.state_abbr()),
-            postal_code: Some(fake.postcode()),
+            name: "Test Supplier".to_string(),
+            code: "TEST".to_string(),
+            contact_name: Some("John Doe".to_string()),
+            email: Some("contact@example.com".to_string()),
+            phone: Some("+1-555-0123".to_string()),
+            address: Some("123 Test Street".to_string()),
+            city: Some("Test City".to_string()),
+            state: Some("TS".to_string()),
+            postal_code: Some("12345".to_string()),
             country: "US".to_string(),
-            notes: Some(fake.paragraph(1..2)),
+            notes: Some("Test supplier for development".to_string()),
             is_active: true,
         })
     }
