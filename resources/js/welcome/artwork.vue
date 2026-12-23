@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { defineComponent, h, useId } from 'vue';
 
 type Point = [number, number];
 
@@ -113,93 +113,126 @@ function cubeFaces(x: number, y: number, side: number) {
     };
 }
 
-function Cube({
-    x,
-    y,
-    side,
-    fills,
-    highlight,
-}: {
-    x: number;
-    y: number;
-    side: number;
-    fills: { top: string; front: string; side: string };
-    highlight?: string;
-}) {
-    const faces = cubeFaces(x, y, side);
+const Cube = defineComponent({
+    props: {
+        x: { type: Number, required: true },
+        y: { type: Number, required: true },
+        side: { type: Number, required: true },
+        fills: { type: Object as () => { top: string; front: string; side: string }, required: true },
+        highlight: String,
+    },
+    setup(props) {
+        return () => {
+            const faces = cubeFaces(props.x, props.y, props.side);
+            const children = [
+                h('polygon', { points: faces.side, fill: props.fills.side }),
+                h('polygon', { points: faces.top, fill: props.fills.top }),
+                h('polygon', { points: faces.front, fill: props.fills.front }),
+            ];
 
-    return (
-        <>
-            <polygon :points="faces.side" :fill="fills.side" />
-            <polygon :points="faces.top" :fill="fills.top" />
-            <polygon :points="faces.front" :fill="fills.front" />
-            {highlight && (
-                <polyline
-                    :points="faces.ridge"
-                    fill="none"
-                    :stroke="highlight"
-                    stroke-opacity="0.5"
-                    stroke-width="0.75"
-                    stroke-linejoin="round"
-                    stroke-linecap="round"
-                />
-            )}
-        </>
-    );
-}
+            if (props.highlight) {
+                children.push(
+                    h('polyline', {
+                        points: faces.ridge,
+                        fill: 'none',
+                        stroke: props.highlight,
+                        'stroke-opacity': '0.5',
+                        'stroke-width': '0.75',
+                        'stroke-linejoin': 'round',
+                        'stroke-linecap': 'round',
+                    }) as never,
+                );
+            }
 
-function Grain({ id, amount = 0.6 }: { id: string; amount?: number }) {
-    return (
-        <filter :id="id" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-            <feTurbulence
-                type="fractalNoise"
-                base-frequency="0.9"
-                num-octaves="2"
-                stitch-tiles="stitch"
-                result="turbulence"
-            />
-            <feColorMatrix
-                in="turbulence"
-                type="matrix"
-                values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1"
-                result="noise"
-            />
-            <feComposite
-                in="SourceGraphic"
-                in2="noise"
-                operator="arithmetic"
-                k1="0"
-                k2="1"
-                :k3="amount"
-                :k4="-amount / 2"
-                result="speckled"
-            />
-            <feComposite in="speckled" in2="SourceGraphic" operator="in" />
-        </filter>
-    );
-}
+            return children;
+        };
+    },
+});
 
-function CardNoise({ id }: { id: string }) {
-    return (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden
-            class="pointer-events-none absolute inset-0 z-10 overflow-hidden mix-blend-overlay"
-            width="100%"
-            height="100%"
-            preserve-aspect-ratio="none"
-            style="opacity: 0.75"
-        >
-            <defs>
-                <filter :id="id">
-                    <feTurbulence type="turbulence" base-frequency="1" num-octaves="1" stitch-tiles="stitch" />
-                    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.8 0" />
-                </filter>
-            </defs>
-            <rect width="100%" height="100%" :filter="`url(#${id})`" />
-        </svg>
-    );
-}
+const Grain = defineComponent({
+    props: {
+        id: { type: String, required: true },
+        amount: { type: Number, default: 0.6 },
+    },
+    setup(props) {
+        return () =>
+            h(
+                'filter',
+                {
+                    id: props.id,
+                    x: '0',
+                    y: '0',
+                    width: '100%',
+                    height: '100%',
+                    'color-interpolation-filters': 'sRGB',
+                },
+                [
+                    h('feTurbulence', {
+                        type: 'fractalNoise',
+                        'base-frequency': '0.9',
+                        'num-octaves': '2',
+                        'stitch-tiles': 'stitch',
+                        result: 'turbulence',
+                    }),
+                    h('feColorMatrix', {
+                        in: 'turbulence',
+                        type: 'matrix',
+                        values: '0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1',
+                        result: 'noise',
+                    }),
+                    h('feComposite', {
+                        in: 'SourceGraphic',
+                        in2: 'noise',
+                        operator: 'arithmetic',
+                        k1: '0',
+                        k2: '1',
+                        k3: props.amount,
+                        k4: -props.amount / 2,
+                        result: 'speckled',
+                    }),
+                    h('feComposite', { in: 'speckled', in2: 'SourceGraphic', operator: 'in' }),
+                ],
+            );
+    },
+});
+
+const CardNoise = defineComponent({
+    props: {
+        id: { type: String, required: true },
+    },
+    setup(props) {
+        return () =>
+            h(
+                'svg',
+                {
+                    xmlns: 'http://www.w3.org/2000/svg',
+                    'aria-hidden': 'true',
+                    class: 'pointer-events-none absolute inset-0 z-10 overflow-hidden mix-blend-overlay',
+                    width: '100%',
+                    height: '100%',
+                    preserveAspectRatio: 'none',
+                    style: 'opacity: 0.75',
+                },
+                [
+                    h('defs', [
+                        h('filter', { id: props.id }, [
+                            h('feTurbulence', {
+                                type: 'turbulence',
+                                baseFrequency: '1',
+                                numOctaves: '1',
+                                stitchTiles: 'stitch',
+                            }),
+                            h('feColorMatrix', {
+                                type: 'matrix',
+                                values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.8 0',
+                            }),
+                        ]),
+                    ]),
+                    h('rect', { width: '100%', height: '100%', filter: `url(#${props.id})` }),
+                ],
+            );
+    },
+});
 
 const id = useId();
 const grain = `${id}-face-grain`;

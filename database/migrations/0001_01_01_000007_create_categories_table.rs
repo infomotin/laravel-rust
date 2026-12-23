@@ -5,7 +5,7 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
         .create("categories", |table| {
             table.id();
             table.foreign_id("organization_id").constrained().cascade_on_delete();
-            table.foreign_id("parent_id").nullable().constrained("categories").null_on_delete();
+            table.foreign_id("parent_id").nullable().references("categories").null_on_delete();
             table.string("name");
             table.string("slug");
             table.text("description").nullable();

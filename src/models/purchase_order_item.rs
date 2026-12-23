@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, IntoCreate, BelongsTo};
+use laravel::model::{create, factory, model, Faker, IntoCreate, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::{PurchaseOrder, Product};
+use crate::models::PurchaseOrder;
 
 #[model]
 pub struct PurchaseOrderItem {
@@ -24,7 +24,7 @@ pub struct PurchaseOrderItem {
 pub struct PurchaseOrderItemFactory;
 
 impl PurchaseOrderItemFactory {
-    fn definition() -> impl IntoCreate<PurchaseOrderItem> {
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<PurchaseOrderItem> {
         create!(PurchaseOrderItem {
             purchase_order_id: 1,
             product_id: 1,

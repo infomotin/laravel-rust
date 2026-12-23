@@ -1,7 +1,8 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, BelongsTo, HasMany};
+use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
+use laravel::time::civil::Date;
 
-use crate::models::Organization;
+use crate::models::{Organization, Supplier, Warehouse, User, PurchaseOrderItem};
 
 #[model]
 pub struct PurchaseOrder {
@@ -11,9 +12,9 @@ pub struct PurchaseOrder {
     pub warehouse_id: u64,
     pub po_number: String,
     pub status: String, // draft, pending, approved, ordered, partial, received, cancelled
-    pub order_date: chrono::NaiveDate,
-    pub expected_date: Option<chrono::NaiveDate>,
-    pub received_date: Option<chrono::NaiveDate>,
+    pub order_date: Date,
+    pub expected_date: Option<Date>,
+    pub received_date: Option<Date>,
     pub subtotal: String,
     pub tax_amount: String,
     pub shipping_amount: String,
@@ -32,10 +33,10 @@ pub struct PurchaseOrder {
     pub supplier: BelongsTo<Supplier>,
     #[belongs_to]
     pub warehouse: BelongsTo<Warehouse>,
-    #[belongs_to]
+    #[belongs_to(foreign_key = "created_by")]
     pub creator: BelongsTo<User>,
-    #[belongs_to(User, "approved_by")]
-    pub approver: BelongsTo<User>,
+    #[belongs_to(foreign_key = "approved_by")]
+    pub approver: BelongsTo<Option<User>>,
     #[has_many]
     pub items: HasMany<PurchaseOrderItem>,
 }
@@ -44,25 +45,23 @@ pub struct PurchaseOrder {
 pub struct PurchaseOrderFactory;
 
 impl PurchaseOrderFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<PurchaseOrder> {
-        let statuses = ["draft", "pending", "approved", "ordered", "partial", "received", "cancelled"];
-        let status = fake.pick(&statuses);
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<PurchaseOrder> {
         create!(PurchaseOrder {
             organization_id: 1,
             supplier_id: 1,
             warehouse_id: 1,
-            po_number: format!("PO-{:04}", fake.number(0..9999)),
-            status: status.to_string(),
-            order_date: chrono::Local::now().naive_local().date(),
-            expected_date: Some(chrono::Local::now().naive_local().date() + chrono::Duration::days(fake.number(1..30))),
+            po_number: "PO-0001".to_string(),
+            status: "draft".to_string(),
+            order_date: Date::new(2024, 1, 1).unwrap(),
+            expected_date: None,
             received_date: None,
-            subtotal: rust_decimal::Decimal::new(fake.number(10000..500000), 4),
-            tax_amount: rust_decimal::Decimal::new(fake.number(0..50000), 4),
-            shipping_amount: rust_decimal::Decimal::new(fake.number(0..20000), 4),
-            discount_amount: rust_decimal::Decimal::new(fake.number(0..10000), 4),
-            total_amount: rust_decimal::Decimal::new(fake.number(10000..600000), 4),
-            notes: Some(fake.paragraph()),
-            supplier_notes: Some(fake.paragraph()),
+            subtotal: "10000.0000".to_string(),
+            tax_amount: "500.0000".to_string(),
+            shipping_amount: "100.0000".to_string(),
+            discount_amount: "50.0000".to_string(),
+            total_amount: "10550.0000".to_string(),
+            notes: Some("Test purchase order".to_string()),
+            supplier_notes: Some("Test supplier notes".to_string()),
             created_by: 1,
             approved_by: None::<u64>,
         })

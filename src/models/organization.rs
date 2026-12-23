@@ -1,4 +1,4 @@
-use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsToMany};
+use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsToMany};
 use laravel::time::Timestamp;
 
 use crate::models::{User, Warehouse, Category, Supplier, Product, StockMovement, PurchaseOrder};
@@ -32,7 +32,11 @@ pub struct Organization {
     pub stock_movements: HasMany<StockMovement>,
     #[has_many]
     pub purchase_orders: HasMany<PurchaseOrder>,
-    #[belongs_to_many(User)]
+    #[belongs_to_many(
+        table = "organization_users",
+        foreign_join_key = "organization_id",
+        related_join_key = "user_id",
+    )]
     pub users: BelongsToMany<User>,
 }
 
@@ -40,7 +44,7 @@ pub struct Organization {
 pub struct OrganizationFactory;
 
 impl OrganizationFactory {
-    fn definition() -> impl IntoCreate<Organization> {
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<Organization> {
         create!(Organization {
             name: "Organization".to_string(),
             slug: "organization".to_string(),

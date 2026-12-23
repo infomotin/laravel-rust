@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
+use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::Organization;
+use crate::models::{Organization, WarehouseStock, PurchaseOrder};
 
 #[model]
 pub struct Warehouse {
@@ -28,7 +28,7 @@ pub struct Warehouse {
     #[has_many]
     pub stock: HasMany<WarehouseStock>,
     #[has_many]
-    pub purchase_orders: HasMany<crate::models::PurchaseOrder>,
+    pub purchase_orders: HasMany<PurchaseOrder>,
 }
 
 #[factory(Warehouse)]

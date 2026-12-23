@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
+use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::Organization;
+use crate::models::{Organization, Product};
 
 #[model]
 pub struct Category {
@@ -20,8 +20,8 @@ pub struct Category {
     #[belongs_to]
     pub organization: BelongsTo<Organization>,
     #[belongs_to]
-    pub parent: BelongsTo<Category>,
-    #[has_many]
+    pub parent: BelongsTo<Option<Category>>,
+    #[has_many(foreign_key = "parent_id")]
     pub children: HasMany<Category>,
     #[has_many]
     pub products: HasMany<Product>,

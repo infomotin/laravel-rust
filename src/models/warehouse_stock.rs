@@ -1,4 +1,4 @@
-use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
+use laravel::model::{create, factory, model, Faker, IntoCreate, BelongsTo};
 use laravel::time::Timestamp;
 
 use crate::models::{Organization, Product, Warehouse};
@@ -27,7 +27,7 @@ pub struct WarehouseStock {
 pub struct WarehouseStockFactory;
 
 impl WarehouseStockFactory {
-    fn definition() -> impl IntoCreate<WarehouseStock> {
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<WarehouseStock> {
         create!(WarehouseStock {
             organization_id: 1,
             warehouse_id: 1,

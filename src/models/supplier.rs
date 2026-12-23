@@ -1,7 +1,7 @@
-use laravel::model::{create, factory, model, IntoCreate, HasMany, BelongsTo};
+use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::Organization;
+use crate::models::{Organization, Product, PurchaseOrder};
 
 #[model]
 pub struct Supplier {
@@ -27,14 +27,14 @@ pub struct Supplier {
     #[has_many]
     pub products: HasMany<Product>,
     #[has_many]
-    pub purchase_orders: HasMany<crate::models::PurchaseOrder>,
+    pub purchase_orders: HasMany<PurchaseOrder>,
 }
 
 #[factory(Supplier)]
 pub struct SupplierFactory;
 
 impl SupplierFactory {
-    fn definition() -> impl IntoCreate<Supplier> {
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<Supplier> {
         create!(Supplier {
             organization_id: 1,
             name: "Test Supplier".to_string(),

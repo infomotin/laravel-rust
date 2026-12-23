@@ -1,12 +1,14 @@
-use laravel::model::{create, factory, model, Faker, IntoCreate, HasMany, BelongsTo};
+use laravel::model::{create, factory, model, Faker, IntoCreate, BelongsTo};
 use laravel::time::Timestamp;
 
-use crate::models::Organization;
+use crate::models::{Organization, Category, Supplier};
 
 #[model]
 pub struct Product {
     pub id: u64,
     pub organization_id: u64,
+    pub category_id: Option<u64>,
+    pub supplier_id: Option<u64>,
     pub name: String,
     pub sku: String,
     pub barcode: Option<String>,
@@ -25,27 +27,31 @@ pub struct Product {
 
     #[belongs_to]
     pub organization: BelongsTo<Organization>,
+    #[belongs_to]
+    pub category: BelongsTo<Option<Category>>,
+    #[belongs_to]
+    pub supplier: BelongsTo<Option<Supplier>>,
 }
 
 #[factory(Product)]
 pub struct ProductFactory;
 
 impl ProductFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<Product> {
-        let name = fake.word() + " " + &fake.word();
-        let sku = format!("SKU-{:04}", fake.number(0..9999));
+    fn definition(_fake: &mut Faker) -> impl IntoCreate<Product> {
         create!(Product {
             organization_id: 1,
-            name,
-            sku,
+            category_id: None::<u64>,
+            supplier_id: None::<u64>,
+            name: "Test Product".to_string(),
+            sku: "TEST-0001".to_string(),
             barcode: None,
-            description: Some(fake.sentence()),
+            description: Some("Test product description".to_string()),
             unit: "pcs".to_string(),
-            cost_price: format!("{}", fake.number(100..50000)),
-            sale_price: format!("{}", fake.number(1500..80000)),
-            wholesale_price: Some(format!("{}", fake.number(1200..60000))),
-            min_stock_level: fake.number(0..20),
-            max_stock_level: Some(fake.number(100..1000)),
+            cost_price: "10000".to_string(),
+            sale_price: "15000".to_string(),
+            wholesale_price: Some("12000".to_string()),
+            min_stock_level: 5,
+            max_stock_level: Some(100),
             track_stock: true,
             is_active: true,
             image: None,

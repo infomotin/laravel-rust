@@ -19,8 +19,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.decimal("total_amount", 15, 4).default(0);
             table.text("notes").nullable();
             table.text("supplier_notes").nullable();
-            table.foreign_id("created_by").constrained("users").cascade_on_delete();
-            table.foreign_id("approved_by").nullable().constrained("users").null_on_delete();
+            table.foreign_id("created_by").references("users").cascade_on_delete();
+            table.foreign_id("approved_by").nullable().references("users").null_on_delete();
             table.timestamps();
 
             table.unique(["organization_id", "po_number"]);
