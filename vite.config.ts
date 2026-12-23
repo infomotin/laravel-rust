@@ -1,6 +1,6 @@
 import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
+import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
@@ -17,17 +17,17 @@ export default defineConfig(({ isSsrBuild }) => ({
     },
     plugins: lazyPlugins(() => [
         laravel({
-            input: 'resources/js/app.tsx',
+            input: 'resources/js/app.ts',
             refresh: ['resources/views/**'],
-            detectTls: false,
+            detectTls: 'laravel-rust.test',
         }),
         inertia(),
-        react(),
+        vue(),
         tailwindcss(),
     ]),
     ssr: isSsrBuild ? { noExternal: true } : undefined,
     server: {
-        host: 'localhost',
+        host: 'laravel-rust.test',
         watch: { ignored: ['**/storage/**', '**/target/**'] },
     },
 }));
